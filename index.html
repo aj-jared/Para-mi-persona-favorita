@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Beli 💗</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body{
+      font-family:'Quicksand',sans-serif;
+      background:linear-gradient(160deg,#a8a2c9 0%,#8b84b3 100%);
+      height:100vh;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#4b4055;
+      user-select:none;
+    }
+
+    .corazones-bg{ position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+    .corazon-bg{
+      position:absolute; bottom:-40px; font-size:1.2em; opacity:0;
+      animation:subir 14s linear infinite;
+    }
+    @keyframes subir{
+      0%{ transform:translateY(0) rotate(0); opacity:0; }
+      15%{ opacity:.45; }
+      100%{ transform:translateY(-115vh) rotate(360deg); opacity:0; }
+    }
+
+    /* PORTADA */
+    #portadaWrap{
+      position:fixed; inset:0; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; z-index:50;
+      background:linear-gradient(160deg,#a8a2c9 0%,#8b84b3 100%);
+      transition:opacity .7s ease, transform .7s ease;
+    }
+    #portadaWrap.oculta{ opacity:0; transform:scale(.9) rotateY(25deg); pointer-events:none; }
+
+    .portada-libro{
+      position:relative; width:310px; height:465px; border-radius:14px;
+      box-shadow:0 25px 50px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.15);
+      overflow:hidden; cursor:pointer; transition:transform .4s ease; background:#2b2733;
+      flex-shrink:0;
+    }
+    .portada-libro:hover{ transform:translateY(-6px) rotate(-1deg); }
+
+    .lomo{
+      position:absolute; left:0; top:0; width:26px; height:100%;
+      background:linear-gradient(90deg,#141218 0%,#2a2633 70%,rgba(0,0,0,.15) 100%);
+      z-index:6;
+    }
+    .lomo::after{
+      content:""; position:absolute; right:0; top:0; width:3px; height:100%;
+      background:rgba(255,255,255,.12);
+    }
+
+    .collage{
+      position:absolute; inset:0; display:grid;
+      grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr 1fr;
+      gap:2px; background:#3a3446;
+    }
+    .collage img{
+      width:100%; height:100%; object-fit:cover;
+      filter:grayscale(40%) contrast(1.05) brightness(.9);
+      transition:transform .6s ease;
+    }
+    .portada-libro:hover .collage img{ transform:scale(1.06); }
+
+    .portada-velo{
+      position:absolute; inset:0;
+      background:linear-gradient(180deg,rgba(30,25,40,.2) 0%,rgba(30,25,40,.45) 55%,rgba(30,25,40,.8) 100%);
+      z-index:3;
+    }
+
+    .portada-titulo{
+      position:absolute; top:32%; left:8%; right:8%; z-index:4; text-align:center;
+      color:#fff; font-family:'Caveat',cursive; font-size:2.3em; line-height:1.05;
+      text-shadow:0 3px 14px rgba(0,0,0,.75); letter-spacing:1px;
+    }
+    .portada-titulo small{
+      display:block; font-family:'Quicksand',sans-serif; font-size:.32em;
+      letter-spacing:5px; opacity:.95; margin-bottom:10px;
+      text-transform:uppercase; text-shadow:0 2px 6px rgba(0,0,0,.65);
+    }
+
+    .portada-autora{
+      position:absolute; bottom:34px; left:0; right:0; z-index:4; text-align:center;
+      color:#fff; font-family:'Patrick Hand',cursive; font-size:1.05em;
+      letter-spacing:1px; opacity:.95; text-shadow:0 2px 6px rgba(0,0,0,.65);
+    }
+    .portada-autora span{
+      display:inline-block; border-top:1px solid rgba(255,255,255,.45);
+      border-bottom:1px solid rgba(255,255,255,.45); padding:4px 14px;
+    }
+
+    .portada-hint{
+      margin-top:26px;
+      color:#fff;
+      font-size:.82em;
+      letter-spacing:2px;
+      opacity:.85;
+      animation:parpadeo 1.8s infinite;
+      text-align:center;
+      position:relative;
+      z-index:60;
+    }
+    @keyframes parpadeo{ 0%,100%{opacity:.35} 50%{opacity:1} }
+
+    /* LECTOR */
+    #lector{
+      display:none; position:fixed; inset:0; z-index:10;
+      flex-direction:column; align-items:center; justify-content:center;
+    }
+
+    .barra-sup{
+      position:fixed; top:14px; left:0; right:0; display:flex;
+      align-items:center; justify-content:space-between; padding:0 18px; z-index:30;
+    }
+    .barra-sup .grupo{ display:flex; gap:10px; align-items:center; }
+    .btn-icono{
+      width:40px; height:40px; border-radius:50%;
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.35);
+      color:#fff; font-size:1.05em; display:flex; align-items:center;
+      justify-content:center; cursor:pointer; backdrop-filter:blur(8px);
+      transition:background .2s, transform .2s;
+    }
+    .btn-icono:hover{ background:rgba(255,255,255,.38); transform:scale(1.08); }
+
+    .libro{
+      display:flex; width:min(920px,94vw); height:min(640px,76vh);
+      position:relative; border-radius:16px;
+      box-shadow:0 35px 70px rgba(0,0,0,.45);
+      background:#e9e2f5; padding:10px;
+      perspective:1500px;
+      margin-top:10px;
+    }
+    .libro::before{
+      content:""; position:absolute; left:50%; top:0; width:16px; height:100%;
+      transform:translateX(-50%);
+      background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(255,255,255,.5),rgba(0,0,0,.14));
+      z-index:5; pointer-events:none;
+    }
+
+    .hoja{
+      position:relative; width:50%; height:100%;
+      padding:38px 34px 34px 36px;
+      overflow-y:auto;
+      overflow-x:hidden;
+      font-size:.92em; line-height:1.58; color:#453a50;
+      border-radius:12px; scrollbar-width:thin;
+      scrollbar-color:#ffb6d9 transparent; transition:background .4s ease;
+      transform-style:preserve-3d;
+    }
+    .hoja.izq{ margin-right:5px; }
+    .hoja.der{ margin-left:5px; }
+    .hoja::-webkit-scrollbar{ width:6px; }
+    .hoja::-webkit-scrollbar-thumb{ background:#ffb6d9; border-radius:10px; }
+
+    .hoja.anim-next{ animation:hojaNext .42s cubic-bezier(.2,.75,.3,1); }
+    .hoja.anim-prev{ animation:hojaPrev .42s cubic-bezier(.2,.75,.3,1); }
+    @keyframes hojaNext{
+      0%{ opacity:.25; transform:rotateY(-18deg) translateX(-25px); }
+      100%{ opacity:1; transform:rotateY(0) translateX(0); }
+    }
+    @keyframes hojaPrev{
+      0%{ opacity:.25; transform:rotateY(18deg) translateX(25px); }
+      100%{ opacity:1; transform:rotateY(0) translateX(0); }
+    }
+
+    .tema-rosa{
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,205,228,.7) 0 9%, transparent 10%),
+        radial-gradient(circle at 88% 90%, rgba(255,228,240,.7) 0 9%, transparent 10%),
+        repeating-linear-gradient(to bottom, #fffafc, #fffafc 27px, #ffd0e866 27px, #ffd0e866 28px);
+    }
+    .tema-lavanda{
+      background:
+        radial-gradient(circle at 15% 12%, rgba(226,210,255,.75) 0 9%, transparent 10%),
+        radial-gradient(circle at 85% 88%, rgba(255,220,240,.7) 0 9%, transparent 10%),
+        repeating-linear-gradient(to bottom, #fcfaff, #fcfaff 27px, #d9c8ff66 27px, #d9c8ff66 28px);
+    }
+    .tema-menta{
+      background:
+        radial-gradient(circle at 12% 10%, rgba(200,245,228,.8) 0 9%, transparent 10%),
+        radial-gradient(circle at 88% 90%, rgba(255,235,210,.7) 0 9%, transparent 10%),
+        repeating-linear-gradient(to bottom, #fafffc, #fafffc 27px, #c4f0dc66 27px, #c4f0dc66 28px);
+    }
+    .tema-durazno{
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,224,200,.8) 0 9%, transparent 10%),
+        radial-gradient(circle at 88% 90%, rgba(255,210,230,.7) 0 9%, transparent 10%),
+        repeating-linear-gradient(to bottom, #fffbf7, #fffbf7 27px, #ffd8bd66 27px, #ffd8bd66 28px);
+    }
+    .tema-cielo{
+      background:
+        radial-gradient(circle at 12% 10%, rgba(200,235,255,.85) 0 9%, transparent 10%),
+        radial-gradient(circle at 88% 90%, rgba(255,230,245,.7) 0 9%, transparent 10%),
+        repeating-linear-gradient(to bottom, #f8fcff, #f8fcff 27px, #c4e6ff66 27px, #c4e6ff66 28px);
+    }
+
+    /* MARCO AL BORDE REAL */
+    .marco{
+      position:absolute; inset:5px;
+      border:2px dashed #f3b6d2;
+      border-radius:12px; pointer-events:none; z-index:1;
+    }
+    .marco::before{
+      content:""; position:absolute; inset:4px;
+      border:1px solid #bfe9ff; border-radius:9px;
+    }
+    .esquina{ position:absolute; font-size:1.05em; z-index:6; opacity:.92; }
+    .esq-tl{ top:10px; left:12px; }
+    .esq-tr{ top:10px; right:12px; }
+    .esq-bl{ bottom:10px; left:12px; }
+    .esq-br{ bottom:10px; right:12px; }
+
+    .washi{
+      position:absolute; top:-2px; left:50%; transform:translateX(-50%) rotate(-2deg);
+      width:86px; height:14px;
+      background:repeating-linear-gradient(45deg,#ffc2dc,#ffc2dc 6px,#fff0f7 6px,#fff0f7 12px);
+      opacity:.9; border-radius:2px; z-index:4; box-shadow:0 1px 3px rgba(0,0,0,.12);
+    }
+
+    .hoja h3{
+      font-family:'Caveat',cursive; color:#e8619a; font-size:1.75em;
+      text-align:center; margin-bottom:10px; letter-spacing:.5px;
+      text-shadow:0 1px 0 #fff;
+    }
+    .hoja p{ margin-bottom:11px; text-align:justify; position:relative; z-index:3; }
+    .hoja .firma{
+      font-family:'Caveat',cursive; font-size:1.5em; color:#e8619a;
+      text-align:right; margin-top:12px; position:relative; z-index:3;
+    }
+
+    .foto-wrap{
+      display:flex; justify-content:center; gap:10px;
+      margin:14px 0; flex-wrap:wrap; position:relative; z-index:4;
+    }
+    .foto{
+      width:78px; height:78px; object-fit:cover;
+      border:4px solid #fff; border-radius:14px;
+      box-shadow:0 5px 12px rgba(232,97,154,.28);
+      transform:rotate(-2deg); transition:transform .3s;
+    }
+    .foto:nth-child(even){ transform:rotate(2.5deg); }
+    .foto:hover{ transform:scale(1.12) rotate(0); }
+    .foto.circulo{ border-radius:50%; }
+    .foto.marco-rosa{ border-color:#ffd6ec; }
+    .foto.marco-azul{ border-color:#bfe9ff; }
+    .foto.marco-menta{ border-color:#c6f5e1; }
+    .foto.marco-durazno{ border-color:#ffe0c4; }
+
+    .nota{
+      display:block;
+      width:auto;
+      max-width:100%;
+      margin:14px 4px 14px 4px;
+      padding:10px 13px;
+      background:#fff7c9;
+      border-left:4px solid #f3d36b;
+      border-radius:4px 10px 10px 4px;
+      font-size:.88em;
+      line-height:1.45;
+      box-shadow:0 3px 8px rgba(0,0,0,.08);
+      transform:rotate(-.4deg);
+      box-sizing:border-box;
+      word-wrap:break-word;
+      position:relative;
+      z-index:4;
+    }
+    .nota-rosa{ background:#ffe8f2; border-left-color:#ff8fb8; }
+    .nota-azul{ background:#e4f6ff; border-left-color:#7ac9f5; }
+    .nota-menta{ background:#e6fbf2; border-left-color:#6ed6ad; }
+    .nota-lavanda{ background:#f1eaff; border-left-color:#b195f0; }
+    .nota-durazno{ background:#fff1e6; border-left-color:#ffa86b; }
+
+    .barra-inf{
+      position:fixed; bottom:20px; left:0; right:0; display:flex;
+      align-items:center; justify-content:center; gap:16px; z-index:30;
+    }
+    .btn-redondo{
+      width:50px; height:50px; border-radius:50%; background:#fff;
+      color:#7d77a3; border:none; font-size:1.15em; cursor:pointer;
+      box-shadow:0 8px 20px rgba(0,0,0,.28);
+      display:flex; align-items:center; justify-content:center;
+      transition:transform .2s, background .2s;
+    }
+    .btn-redondo:hover{ transform:translateY(-3px); background:#fff0f7; }
+    .btn-redondo:disabled{ opacity:.35; cursor:default; transform:none; }
+
+    .indicador{
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.38);
+      color:#fff; padding:8px 16px; border-radius:20px;
+      font-size:.85em; backdrop-filter:blur(6px); letter-spacing:1px;
+    }
+
+    #indice{
+      display:none; position:fixed; inset:0; background:rgba(70,64,95,.93);
+      backdrop-filter:blur(10px); z-index:60; flex-direction:column;
+      align-items:center; padding:40px 20px;
+    }
+    #indice.activo{ display:flex; }
+    #indice h3{ font-family:'Caveat',cursive; color:#fff; font-size:2.2em; margin-bottom:18px; }
+    .indice-grid{
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+      gap:10px; width:min(840px,100%); max-height:65vh;
+      overflow-y:auto; padding:6px;
+    }
+    .indice-item{
+      background:#fff9f2; border-radius:12px; padding:10px 12px;
+      cursor:pointer; font-size:.85em; color:#5a4a62;
+      border-left:5px solid #ff9ec4; box-shadow:0 4px 10px rgba(0,0,0,.15);
+      transition:transform .2s;
+    }
+    .indice-item:hover{ transform:translateY(-3px) scale(1.03); }
+    .indice-item b{ color:#e8619a; display:block; font-size:.8em; margin-bottom:2px; }
+
+    /* CELULAR: 1 PÁGINA A PANTALLA COMPLETA + MARCO AL BORDE */
+    @media(max-width:860px){
+      .libro{
+        width:94vw;
+        height:80vh;
+        padding:6px;
+        flex-direction:column;
+        border-radius:14px;
+        margin-top:0;
+      }
+      .libro::before{ display:none; }
+
+      .hoja{
+        width:100%;
+        height:100%;
+        margin:0 !important;
+        font-size:.92em;
+        padding:30px 24px 24px 24px;
+        border-radius:12px;
+        box-shadow:inset 6px 0 12px rgba(0,0,0,.04);
+      }
+      .hoja.oculta-movil{ display:none; }
+
+      .marco{
+        inset:4px;
+        border-width:2px;
+      }
+      .marco::before{
+        inset:3px;
+      }
+
+      .esquina{ font-size:.95em; }
+      .esq-tl{ top:8px; left:10px; }
+      .esq-tr{ top:8px; right:10px; }
+      .esq-bl{ bottom:8px; left:10px; }
+      .esq-br{ bottom:8px; right:10px; }
+
+      .portada-libro{ width:260px; height:390px; }
+      .foto{ width:68px; height:68px; }
+
+      .barra-inf{
+        bottom:14px;
+        gap:12px;
+      }
+      .btn-redondo{
+        width:46px; height:46px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="corazones-bg" id="corazonesBg"></div>
+
+  <!-- PORTADA -->
+  <div id="portadaWrap">
+    <div class="portada-libro" onclick="abrirLibro()">
+      <div class="lomo"></div>
+      <div class="collage">
+        <img src="img/imagen1.jpg" alt="">
+        <img src="img/imagen2.jpg" alt="">
+        <img src="img/imagen3.jpg" alt="">
+        <img src="img/imagen4.jpg" alt="">
+        <img src="img/imagen5.jpg" alt="">
+        <img src="img/imagen6.jpg" alt="">
+      </div>
+      <div class="portada-velo"></div>
+
+      <div class="portada-titulo">
+        <small>Para Beli</small>
+        Te amo
+      </div>
+
+      <div class="portada-autora">
+        <span>Escrito por Jhared ✿</span>
+      </div>
+    </div>
+
+    <div class="portada-hint">✦ toca el libro para abrirlo ✦</div>
+  </div>
+
+  <!-- LECTOR -->
+  <div id="lector">
+    <div class="barra-sup">
+      <div class="grupo">
+        <button class="btn-icono" onclick="cerrarLibro()" title="Cerrar">✕</button>
+      </div>
+      <div class="grupo">
+        <button class="btn-icono" onclick="abrirIndice()" title="Índice">☰</button>
+        <button class="btn-icono" onclick="aleatoria()" title="Al azar">🎲</button>
+      </div>
+    </div>
+
+    <div class="libro">
+      <div class="hoja izq tema-rosa" id="hojaIzq"></div>
+      <div class="hoja der tema-lavanda" id="hojaDer"></div>
+    </div>
+
+    <div class="barra-inf">
+      <button class="btn-redondo" id="btnPrev" onclick="anterior()">◀</button>
+      <div class="indicador" id="indicador">1-2 / 46</div>
+      <button class="btn-redondo" id="btnNext" onclick="siguiente()">▶</button>
+    </div>
+  </div>
+
+  <!-- ÍNDICE -->
+  <div id="indice">
+    <h3>✧ Índice ✧</h3>
+    <div class="indice-grid" id="indiceGrid"></div>
+  </div>
+
+  <script>
+    const paginas = [
+      {
+        titulo:"Lo que siento",
+        izq:`<h3>✧ Lo que siento... ✧</h3>
+          <p>No sé exactamente cómo empezar estas palabras sin que se me enrede el alma, pero necesito decirte lo que llevo dentro desde hace tiempo. Desde que llegaste a mi vida, algo cambió en mí. No solo ocupas mis pensamientos, sino que llenas mi corazón de una forma que nunca antes había sentido. Hay algo en ti que me desarma y me reconstruye al mismo tiempo. Tu sonrisa tiene el poder de calmar mis días más difíciles, y tu voz, aunque la escuche solo un momento, me acompaña como un eco suave que me recuerda que no estoy sola en este mundo. Siento por ti algo tan honesto, tan puro y tan inmenso que a veces me cuesta ponerlo en palabras. Es como si mi corazón hubiera encontrado por fin su lugar favorito, y ese lugar eres tú.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen1.jpg"></div>
+          <div class="nota">💌 “Eres esa casualidad bonita que la vida me regaló y que no cambiaría por nada.”</div>`,
+        der:`<p>Cada día me despierto pensando en ti, y cada noche me duermo con tu nombre en la mente. Es como si mi corazón hubiera aprendido a latir con tu ritmo, y ahora no sabe hacerlo de otra forma. Eres lo primero que busco al abrir los ojos y el último pensamiento que me acompaña antes de dormir. No sé en qué momento pasaste de ser alguien especial a serlo todo para mí. Pero pasó, y no me arrepiento ni un segundo. Me gusta quererte así, con esta calma y esta certeza que solo tú me das. A veces me quedo en silencio pensando en lo afortunada que soy de tenerte, y me doy cuenta de que no cambiaría nada de mi vida si eso significara perderte. TE AMO MÁS DE LO QUE TE IMAGINAS.</p>
+          <div class="foto-wrap"><img class="foto marco-azul" src="img/imagen2.jpg"><img class="foto circulo marco-rosa" src="img/imagen3.jpg"></div>
+          <div class="nota nota-rosa">💕 “Si pudiera elegir mil veces, en las mil volvería a elegirte a ti.”</div>`
+      },
+      {
+        titulo:"Nuestro primer recuerdo",
+        izq:`<h3>✧ Nuestro primer recuerdo ✧</h3>
+          <p>Recuerdo el día en que te conocí como si el tiempo se hubiera detenido. No sabía que una persona pudiera cambiar tanto mi mundo en tan poco tiempo. Tu forma de mirar, de hablar, de reír... todo en ti me invitaba a quedarme. Y me quedé. Me quedé sin dudarlo, sin pensarlo dos veces, porque algo dentro de mí sabía que era el lugar correcto. Que estabas destinada a ser alguien importante en mi historia. Hay días que se vuelven eternos en la memoria, y el día en que apareciste es uno de ellos. No recuerdo qué llevaba puesto, ni qué canciones sonaban, pero sí recuerdo la sensación exacta de haberte encontrado. Desde ese instante supe que había algo distinto en ti, algo que me hacía querer saber más, quedarme más tiempo y escucharte un poquito más.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-menta" src="img/imagen4.jpg"><img class="foto" src="img/imagen5.jpg"></div>
+          <div class="nota nota-rosa">🌸 “Gracias por cruzarte en mi camino.”</div>`,
+        der:`<p>Hay momentos que se graban en el alma y no se borran jamás. Ese día, cuando te vi por primera vez, entendí que algunas personas llegan a tu vida para cambiarla por completo, para llenarla de un color distinto. Y tú llegaste para quedarte. Para llenar cada rincón vacío de mi corazón con tu ternura, tu paciencia y esa risa tuya que es mi sonido favorito. Desde entonces, todo se siente más liviano cuando estás. Si volviera a nacer, volvería a buscarte. Y volvería a decirte “hola” como si no supiera ya que en ese instante estaba empezando lo mejor de mi vida. Porque hay encuentros que no son casualidad, sino destino. Y el nuestro, sin duda, estaba escrito desde mucho antes de conocernos. Gracias por cruzarte en mi camino y por quedarte.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen6.jpg"></div>
+          <div class="nota">✨ “Qué bonito es coincidir contigo en esta vida tan llena de casualidades.”</div>`
+      },
+      {
+        titulo:"Lo que admiro de ti",
+        izq:`<h3>✧ Lo que admiro de ti ✧</h3>
+          <p>Admiro tu fuerza, tu paciencia, tu forma de ver el mundo con ternura. Admiro cómo haces que los días grises se vuelvan soleados. Admiro tu risa, que es mi sonido favorito, y tu corazón, que es el lugar más seguro que conozco. Admiro que eres fuerte incluso cuando crees que no lo eres. Admiro tu forma de cuidar a quienes amas, de escuchar de verdad, de estar presente sin que nadie te lo pida. Esa generosidad tuya es una de las cosas más hermosas que he visto. Admiro tu valentía para seguir cuando las cosas no salen como esperabas, y tu forma de levantarte siempre con una sonrisa, incluso en los días más pesados. Eres una persona increíble, y no lo digo por decir: lo digo porque lo veo cada día en ti, en cada gesto y en cada palabra.</p>
+          <div class="foto-wrap"><img class="foto marco-azul" src="img/imagen7.jpg"></div>
+          <div class="nota nota-menta">🌟 “Si algún día olvidas lo maravilloso que eres, déjame recordártelo las veces que haga falta.”</div>`,
+        der:`<p>Admiro cada pequeño detalle de ti: cómo frunces el ceño cuando piensas, cómo te brillan los ojos cuando algo te emociona, cómo cantas cuando crees que nadie te escucha. Me encanta cómo gesticulas cuando cuentas algo que te apasiona. Y admiro lo que haces por mí sin darte cuenta. Eres el mejor ejemplo de amor que tengo, y cada día intento parecerme un poco más a la persona tan bonita que eres. Admiro tu forma de perdonar, de entender, de dar sin esperar nada a cambio. Admiro esa manera tan tuya de hacer sentir bien a los demás, de convertir lo cotidiano en algo especial y de iluminar cualquier lugar con solo llegar. Si alguien me preguntara qué es lo que más me gusta de ti, no sabría por dónde empezar, porque eres infinita.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-menta" src="img/imagen8.jpg"><img class="foto marco-rosa" src="img/imagen9.jpg"></div>
+          <div class="nota nota-lavanda">💖 “No quiero que cambies para merecer mi amor. Me gusta la persona que eres, con tus virtudes y tus imperfecciones.”</div>`
+      },
+      {
+        titulo:"Gracias por tanto",
+        izq:`<h3>✧ Gracias por tanto ✧</h3>
+          <p>Gracias por escucharme cuando nadie más lo hacía. Gracias por quedarte cuando era más fácil irse. Gracias por cada abrazo, cada mensaje, cada momento que me recuerda que soy afortunada de tenerte. Gracias por ser mi refugio en medio de las tormentas y mi sol en los días nublados. Gracias por tu paciencia infinita, por tu ternura sin condiciones, por tu forma de quererme incluso cuando yo no sabía cómo dejarme querer. No hay palabras suficientes para agradecerte todo lo que haces por mí cada día, pero este pequeño libro es mi intento. Gracias por enseñarme que el amor se demuestra en los gestos más pequeños: en un “¿cómo estás?”, en un mensaje a media noche, en un abrazo sin palabras. Gracias por quedarte conmigo incluso en los días en que yo no fui la mejor versión de mí misma.</p>
+          <div class="foto-wrap"><img class="foto circulo" src="img/imagen10.jpg"></div>
+          <div class="nota">💗 “Gracias por existir y por hacer que mi mundo sea un poquito más bonito.”</div>`,
+        der:`<p>Gracias por tus abrazos que curan cualquier cosa, por tus palabras que calman mis miedos, por tu presencia que hace todo mejor. Gracias por esperarme, por entenderme, por enseñarme a amar de una forma más bonita. Gracias por los momentos simples que se vuelven inolvidables, por las risas compartidas y por las lágrimas que secaste. Gracias por existir, por estar, por ser. No sé qué haría sin ti, y no quiero ni imaginarlo. Ojalá pudiera devolverte aunque sea una pequeña parte de todo lo bueno que me das. Gracias por no rendirte conmigo, por confiar en lo que podemos ser y por seguir construyendo este amor conmigo paso a paso, sin prisa pero sin pausa. Gracias por ser tú, sencillamente tú.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen11.jpg"></div>
+          <div class="nota nota-rosa">💕 “No prometo días perfectos, pero sí muchas ganas de hacerte feliz.”</div>`
+      },
+      {
+        titulo:"Nuestras risas",
+        izq:`<h3>✧ Nuestras risas ✧</h3>
+          <p>Nadie me hace reír como tú. Esas risas que duelen en la panza y que se escapan sin permiso son mis favoritas. Contigo hasta lo más simple se vuelve una aventura. Un café, una caminata, una tarde sin hacer nada... todo es mejor contigo. Porque no necesito que pasen cosas extraordinarias para ser feliz: me basta con tu compañía. Me encanta cuando te ríes con los ojos, cuando se te escapa una carcajada en el momento menos pensado, cuando tu alegría contagia a todos los que están a tu alrededor. Tu risa es mi música favorita, y quiero escucharla por el resto de mi vida. Me encanta cuando nos reímos por tonterías que solo nosotras entendemos, cuando una mirada dice todo lo que no hace falta decir y cuando el silencio se vuelve cómodo.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen12.jpg"></div>
+          <div class="nota nota-durazno">😊 “Me gusta tu sonrisa, pero me gusta todavía más saber que a veces soy el motivo de ella.”</div>`,
+        der:`<p>Hay veces que estamos en silencio y de repente nos miramos y nos reímos sin razón. Esa complicidad es una de las cosas que más amo de nosotras. Me gusta hacerte reír, me gusta ser la razón de tu sonrisa, me gusta saber que aunque el día sea pesado, contigo siempre hay un momento para alegrarse. Nuestras risas son mi refugio cuando estoy triste y mi recompensa cuando estoy feliz. Quiero pasar el resto de mi vida coleccionando carcajadas a tu lado, quiero que nunca nos falten motivos para reír. Y si algún día las cosas se ponen difíciles, prometo hacer todo lo posible por sacarte una sonrisa, porque verte feliz es una de las mayores alegrías que tengo. Tus risas son, sin duda, mi sonido favorito del mundo.</p>
+          <div class="foto-wrap"><img class="foto marco-durazno" src="img/imagen13.jpg"><img class="foto circulo marco-azul" src="img/imagen14.jpg"></div>
+          <div class="nota">✨ “Me haces feliz de una manera que a veces ni siquiera sé explicar.”</div>`
+      },
+      {
+        titulo:"Los días difíciles",
+        izq:`<h3>✧ Los días difíciles ✧</h3>
+          <p>No todo ha sido fácil, y eso es lo que hace esto real. Hemos tenido días grises, momentos en los que el mundo pesa y las palabras sobran. Pero nunca hemos soltado la mano. Y cuando el mundo pesa, tu presencia es mi refugio. Eso también lo agradezco profundamente. Porque el amor de verdad no es solo de rosas y canciones bonitas; también es sostener a la otra cuando está a punto de caer, es abrazar fuerte cuando no hay palabras, es decir “aquí estoy” sin necesitar nada más. Y tú siempre estás. Y yo siempre estoy. Y eso es lo bonito de nosotras. Aprendí que los problemas no nos separan, sino que nos muestran de qué estamos hechas. Y nosotras estamos hechas de algo muy fuerte.</p>
+          <div class="foto-wrap"><img class="foto marco-azul" src="img/imagen15.jpg"></div>
+          <div class="nota nota-lavanda">🌧️ “Si el mundo se pone difícil, recuerda que no tienes que enfrentarlo todo a solas.”</div>`,
+        der:`<p>Hemos llorado, hemos discutido, hemos tenido miedo, pero siempre hemos vuelto a elegirnos. Eso es lo que más valoro. Porque cualquiera puede estar en los momentos bonitos, pero pocas se quedan en los difíciles. Y tú te quedaste. Me enseñaste que los problemas no nos separan, sino que nos unen más si los enfrentamos como un equipo. Me enseñaste a pedir perdón y a perdonar. Me enseñaste que a veces un abrazo en silencio dice más que mil palabras. Cada obstáculo superado nos ha hecho más fuertes y más unidas. Y aunque no me gusten los días difíciles, me gusta saber que los paso contigo. No somos perfectas, pero somos reales, y prefiero un amor real con días difíciles que un amor de mentira sin ellos. Juntas, incluso los días grises se ven más bonitos.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-rosa" src="img/imagen16.jpg"></div>
+          <div class="nota">💪 “Si alguna vez sientes que todo está saliendo mal, ven, que podemos respirar un poquito y volver a intentarlo.”</div>`
+      },
+      {
+        titulo:"Lo que aprendí contigo",
+        izq:`<h3>✧ Lo que aprendí contigo ✧</h3>
+          <p>Contigo aprendí que el amor no es perfecto, pero es auténtico. Aprendí que cuidar también es amar, y que a veces el amor se demuestra en los detalles más pequeños. Aprendí que se puede ser fuerte y tierna al mismo tiempo, y que el hogar no es un lugar, sino una persona. Contigo aprendí a escucharme a mí misma, a valorarme, a entender que merezco algo bonito. Y ese algo bonito eres tú. Aprendí que los momentos simples son los que más se recuerdan, y que la felicidad no se busca: se construye en equipo. Contigo aprendí a reír de mis errores, a no tener miedo al futuro, a confiar más en lo que siento. Aprendí que las palabras bonitas importan, pero los actos importan más.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen17.jpg"></div>
+          <div class="nota nota-azul">📘 “Contigo aprendí que los pequeños momentos pueden convertirse en los recuerdos más grandes.”</div>`,
+        der:`<p>Contigo aprendí que no hace falta entenderlo todo para querer a alguien, y que a veces basta con estar presente y decir “te entiendo” aunque no sepas exactamente cómo. Aprendí que el amor se demuestra con presencia, con paciencia y con detalles. Aprendí que el amor también se trata de pequeños gestos que demuestran mucho más que mil palabras. Gracias por ser mi maestra en tantas cosas sin siquiera darte cuenta. Gracias por enseñarme una versión más bonita de mí misma. Gracias por hacerme querer ser mejor cada día. Y aprendí que quererte no es una tarea, sino una de las cosas más naturales que me han pasado. Simplemente ocurre, y me gusta que así sea. Este viaje a tu lado ha sido la mejor escuela que he tenido.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen18.jpg"><img class="foto circulo marco-menta" src="img/imagen19.jpg"></div>
+          <div class="nota">💡 “Mi parte favorita del día siempre será aquella en la que apareces tú.”</div>`
+      },
+      {
+        titulo:"Pequeños momentos",
+        izq:`<h3>✧ Pequeños momentos ✧</h3>
+          <p>Los momentos más simples son los que más guardo: tu mano en la mía, tu risa en la distancia, tu voz en la noche, tu “buenos días” que alegra mis mañanas. Esos instantes pequeños son los que construyen algo grande. Y todo eso contigo vale más que cualquier otra cosa. Me gusta guardar cada detalle en mi memoria: la forma en que me miras cuando crees que no me doy cuenta, el calor de tus abrazos, lo bien que se siente estar a tu lado. Porque no hacen falta grandes aventuras para crear grandes recuerdos. A veces basta con estar contigo. Me gusta cuando me mandas mensajes por la mañana, cuando te acuerdas de algo que te conté hace tiempo, cuando me guardas un pedacito de algo que te gustó. Me gusta cuando me preguntas cómo estoy y de verdad te importa la respuesta.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen20.jpg"></div>
+          <div class="nota">💌 “No necesito que todos mis días sean perfectos, mientras pueda compartirlos contigo.”</div>`,
+        der:`<p>Me gusta cuando estamos sin hacer nada y aun así todo se siente bien. Esos pequeños momentos son los que forman el tejido de nuestra historia. Esos pequeños momentos son mis favoritos, porque sé que son reales. No son para nadie más, son solo nuestras, y eso los hace infinitamente más valiosos. Me gusta imaginarme en el futuro recordando estos días con una sonrisa, pensando en lo jóvenes que éramos y en lo mucho que nos queríamos. Y sé que vendrán muchos más: nuevos viajes, nuevas canciones, nuevas anécdotas para contar. Cada día contigo es una página nueva en nuestra historia, y quiero seguir escribiéndola a tu lado. Y sí, sé que vendrán más momentos como estos. Algunos serán felices, otros no tanto, pero mientras seamos tu y yo , todo sera más fácil.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen21.jpg"><img class="foto marco-azul" src="img/imagen22.jpg"></div>
+          <div class="nota nota-rosa">🌸 “No necesito grandes aventuras, a veces mi plan favorito es simplemente estar contigo.”</div>`
+      },
+      {
+        titulo:"Lo que siento hoy",
+        izq:`<h3>✧ Lo que siento hoy ✧</h3>
+          <p>Hoy te miro y veo todo lo que hemos construido. Veo todo lo que aún nos falta por vivir y me emociona. Te amo con una calma que no sabía que existía. Te amo con todo lo que tengo y con todo lo que soy. Y quiero seguir amándote cada día un poquito más. Hoy me doy cuenta de que el amor que siento por ti no es el mismo que sentía al principio: ha crecido, se ha profundizado, se ha vuelto más honesto y más bonito. Eres mi presente favorito y mi futuro más deseado. Hoy sé que no quiero estar en ningún otro lugar que no sea a tu lado. Hoy sé que todas las decisiones que tomé de alguna forma me trajeron hasta aquí, hasta ti.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-menta" src="img/imagen23.jpg"></div>
+          <div class="nota nota-menta">✨ “Mi parte favorita del día siempre será aquella en la que apareces tú.”</div>`,
+        der:`<p>Hoy me siento más segura que nunca de que lo nuestro es real y es bonito. Me gusta la versión de mí misma que soy cuando estoy contigo: más tranquila, más feliz, más libre. Gracias por hacer que mi hoy sea tan bonito. Hoy quiero recordarte que no estás sola, que siempre tendrás un lugar en mi corazón y en mis pensamientos, y que no importa lo que pase, aquí estaré. Hoy, mañana y siempre, quiero ser la persona que te sostenga, que te escuche, que te abrace y que te haga sentir en casa. Te amo con una intensidad que a veces me sorprende a mí misma. Y no cambiaría nada de lo que hemos vivido por nada del mundo. Y ojalá que todas mis mañanas empiecen con tu nombre.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen24.jpg"></div>
+          <div class="nota">💕 “No importa cuántas veces te vea, siempre voy a encontrar una razón para volver a enamorarme de ti.”</div>`
+      },
+      {
+        titulo:"Mis promesas",
+        izq:`<h3>✧ Mis promesas ✧</h3>
+          <p>Prometo estar en las buenas y en las no tan buenas. Prometo escucharte, cuidarte y elegirte cada día. Prometo no soltar tu mano cuando el camino se ponga difícil. Prometo amarte con honestidad, con paciencia y con todo el cariño que llevo dentro. Prometo estar cuando me necesites, pero también cuando quieras estar sola. Prometo respetar tus tiempos, acompañar tus sueños y celebrar tus logros como si fueran míos. Y prometo que, pase lo que pase, siempre te voy a elegir a ti. Prometo tratar de entenderte incluso cuando no comparta tu opinión. Prometo pedirte perdón cuando me equivoque y aprender de mis errores.</p>
+          <div class="foto-wrap"><img class="foto marco-azul" src="img/imagen25.jpg"></div>
+          <div class="nota nota-lavanda">🤝 “No prometo días perfectos, pero sí muchas ganas de hacerte feliz.”</div>`,
+        der:`<p>Prometo no darte por sentada nunca, porque sé lo afortunada que soy de tenerte. Prometo recordarte todos los días lo mucho que te amo, aunque a veces no lo diga con palabras. Prometo cuidar de lo nuestro con la misma dedicación con la que cuidaría un tesoro. Y prometo seguir luchando por nosotras incluso cuando las cosas se pongan difíciles. Prometo nunca olvidar lo afortunada que soy de tenerte, y recordarte cada día lo importante que eres para mí, con palabras y con hechos. Prometo aprender de mis errores y trabajar cada día para ser una mejor compañera para ti. Prometo seguir construyendo este amor contigo, con respeto, con comunicación y con todo el cariño del mundo.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-rosa" src="img/imagen26.jpg"><img class="foto" src="img/imagen27.jpg"></div>
+          <div class="nota nota-menta">💚 “Quiero celebrar tus logros como si fueran míos y acompañarte cuando las cosas no salgan bien.”</div>`
+      },
+      {
+        titulo:"Un futuro contigo",
+        izq:`<h3>✧ Un futuro contigo ✧</h3>
+          <p>Sueño con mañanas compartidas, con viajes, con risas, con una casita llena de recuerdos. Sueño contigo, y eso es lo más bonito que me ha pasado. Porque todos mis planes te incluyen. No imagino un futuro que no tenga tu nombre. Imagino despertarme a tu lado, prepararte café, compartir el día y abrazarte al caer la noche. Imagino discutir por cosas tontas y reconciliarnos con abrazos. Imagino envejecer contigo y seguir viéndote igual de hermosa que el primer día. Me imagino construyendo un hogar contigo, lleno de risas y de amor. Me imagino celebrando cumpleaños, aniversarios y logros a tu lado.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen28.jpg"></div>
+          <div class="nota">🌅 “No sé cómo serán todos nuestros mañanas, pero me emociona la idea de descubrirlos contigo.”</div>`,
+        der:`<p>Me imagino cuidándote cuando estés enferma y celebrándote cuando estés feliz. Me imagino tomadas de la mano, mirando atrás y sonriendo por todo lo que vivimos. Quiero que sepas que estoy dispuesta a trabajar por ese futuro, porque un futuro a tu lado vale cualquier esfuerzo. Eres mi sueño más bonito hecho realidad. Me emociona pensar en todo lo que nos falta por vivir: las risas, los viajes, los logros, los días difíciles que superaremos. Todo se ve más bonito si estás tú. No quiero un futuro perfecto, quiero un futuro contigo. Y sé que lo vamos a lograr, porque si somos tu y yo somos más fuertes que cualquier cosa.</p>
+          <div class="foto-wrap"><img class="foto marco-menta" src="img/imagen29.jpg"><img class="foto circulo marco-durazno" src="img/imagen30.jpg"></div>
+          <div class="nota nota-azul">🌈 “Quiero seguir eligiéndote en los días soleados, en los días grises y en todos los que vengan después.”</div>`
+      },
+      {
+        titulo:"Carta para Beli",
+        izq:`<h3>✧ Carta para Beli ✧</h3>
+          <p>Querida Beli: Si estás leyendo esto, quiero que sepas que cada palabra fue escrita pensando en ti. Cada página, cada letra, cada silencio entre líneas lleva tu nombre. No sé si alguna vez te he dicho todo lo que significas para mí, pero aquí está mi intento de decírtelo. Eres la persona más especial que he conocido. Eres mi calma en el caos, mi risa en los días tristes, mi lugar favorito en el mundo. Gracias por ser tú. Gracias por dejarme quererte. Gracias por quererme de vuelta. A veces me pongo a pensar en todo lo que hemos pasado y me sorprende lo mucho que hemos crecido. Empezamos siendo dos desconocidas y ahora no puedo imaginar mi vida sin ti.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen31.jpg"></div>
+          <div class="nota">💌 “Me encanta saber que, entre tantas personas, tengo la suerte de tenerte a ti.”</div>`,
+        der:`<p>Sé que no soy perfecta, sé que a veces me equivoco, pero quiero que sepas que siempre estoy intentando ser mejor para ti. Para nosotras. Ojalá este librito te haga sentir todo el amor que te tengo, porque a veces no encuentro las palabras correctas para decírtelo en persona. Gracias por abrir este cuaderno, por leer cada página con calma y por regalarme tu tiempo. Ojalá que cada letra te haya llegado al corazón como me llegó a mí al escribirla. Quería hacerte algo especial, algo que pudieras guardar y releer cuando la distancia o los días grises pesen un poco. Y aunque las palabras nunca alcanzarán para describir todo lo que siento, este pequeño libro es mi forma de intentarlo. Con todo mi amor, Jhared.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-azul" src="img/imagen32.jpg"><img class="foto" src="img/imagen33.jpg"></div>
+          <div class="nota nota-rosa">✉️ “Quédate con la tranquilidad de saber que mi cariño por ti es sincero.”</div>
+          <div class="firma">Con amor, Jhared ✿</div>`
+      },
+      {
+        titulo:"Los pequeños detalles",
+        izq:`<h3>✧ Los pequeños detalles ✧</h3>
+          <p>Me encanta cómo frunces el ceño cuando piensas, cómo te ríes con los ojos, cómo cantas cuando crees que nadie te escucha. Me encantan todos esos detalles tuyos que otras no ven. Son los que más me enamoran. Porque el amor de verdad está hecho de detalles. Detalles como tu forma de decir mi nombre, tu manera de abrazarme, tu paciencia conmigo cuando estoy difícil. Detalles que, sumados, hacen algo inmenso. Gracias por todos esos pequeños gestos que hacen que me sienta amada cada día. Me gusta el detalle de que siempre te acuerdas de lo que me gusta. Me gusta que me preguntes cómo estoy y de verdad quieras saberlo. Me gusta cómo me miras cuando estoy hablando de algo que me importa.</p>
+          <div class="foto-wrap"><img class="foto marco-azul" src="img/imagen34.jpg"></div>
+          <div class="nota">🔍 “Me gusta tu forma de ser, tus ocurrencias, tus enojos y hasta esos pequeños detalles que quizá tú no notas.”</div>`,
+        der:`<p>Me gusta cómo me cuidas cuando no ando bien. Me gustan esos detalles que parecen pequeños pero que son enormes porque hablan de cuánto me quieres. Y yo también quiero cuidar de esos detalles contigo. Quiero ser la que te escuche, la que te entienda, la que siempre esté para ti. Porque los detalles son los que construyen un amor bonito y duradero. Quiero fijarme en ti, en tus gustos, en tus días malos, en tus pequeñas alegrías. Quiero ser esa persona que te conoce de verdad y que te cuida con hechos, no solo con palabras. Y quiero seguir descubriendo cada día nuevos detalles tuyos que me hagan quererte todavía más.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-rosa" src="img/imagen35.jpg"><img class="foto" src="img/imagen36.jpg"></div>
+          <div class="nota nota-azul">💙 “Quiero conocer todas tus versiones, incluso aquellas que todavía no te atreves a mostrar.”</div>`
+      },
+      {
+        titulo:"Noches contigo",
+        izq:`<h3>✧ Noches contigo ✧</h3>
+          <p>Antes de dormir pienso en ti, y en las mañanas lo primero que quiero es saber de ti. Eres mi pensamiento favorito al despertar y mi sueño favorito al dormir. Me gusta imaginar seremos tu y yo siempre, sin importar la distancia, mirando la misma luna y pensando en lo mismo. Las noches se vuelven más cortas cuando hablo contigo, y las mañanas más bonitas cuando me escribes. Contigo hasta el silencio de la noche se siente cálido. Duerme tranquila, mi amor. Aquí estaré siempre que me necesites. Me gusta cuando me escribes antes de dormir, aunque sea solo para decirme “buenas noches”. Me gusta saber que estás ahí, aunque no te vea.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen37.jpg"></div>
+          <div class="nota nota-lavanda">🌙 “Eres mi pensamiento favorito antes de dormir y mi sonrisa favorita al despertar.”</div>`,
+        der:`<p>Me gusta pensar que mañana volveré a hablarte y a reírme contigo. La noche se siente menos solitaria cuando sé que tú también me estás pensando. Y si alguna vez no puedes dormir, aquí estoy para hablarte de cualquier tontería hasta que te dé sueño. Nuestras noches son mis noches favoritas, incluso desde la distancia. Porque contigo, hasta el silencio se siente como un abrazo. Ojalá que cuando cierres los ojos sientas todo lo que te quiero, y que tus sueños sean tan bonitos como tú. Buenas noches, mi persona favorita. Descansa, que mañana te espero aquí, con ganas de escucharte otra vez.</p>
+          <div class="foto-wrap"><img class="foto marco-menta" src="img/imagen38.jpg"><img class="foto circulo marco-durazno" src="img/imagen39.jpg"></div>
+          <div class="nota">💤 “Incluso en mis días más ocupados, siempre encuentro un momento para pensarte.”</div>`
+      },
+      {
+        titulo:"Contigo el tiempo",
+        izq:`<h3>✧ Contigo el tiempo ✧</h3>
+          <p>Contigo el tiempo pasa distinto. Las horas vuelan cuando estás, y los minutos se alargan cuando no estás. Es una magia rara que solo tú tienes. Contigo aprendí que el amor también es calma, y que la calma compartida es el mejor lugar del mundo. No me importa si pasan meses o años: cada vez que estoy contigo siento que es la primera vez. Y a la vez, siento que te conozco de toda la vida. Quiero seguir coleccionando momentos a tu lado. A veces siento que el tiempo se detiene cuando estamos tu y yo, como si el mundo pudiera esperar un poquito mientras nosotras estamos en nuestra burbuja. Me gustaría detener esos momentos para siempre, pero me consuela saber que puedo guardarlos en mi memoria.</p>
+          <div class="foto-wrap"><img class="foto marco-durazno" src="img/imagen40.jpg"></div>
+          <div class="nota nota-durazno">⏳ “Eres mi lugar favorito, incluso cuando estamos en lugares diferentes.”</div>`,
+        der:`<p>Contigo el tiempo es diferente, es más bonito, es más lento cuando quiero que dure y más rápido cuando estoy lejos de ti. No me importa el tiempo que pase, mientras pueda pasarlo contigo. Cada segundo a tu lado vale más que mil días sin ti. Me gusta saber que el tiempo no nos separa, sino que nos une más. Me gusta imaginar que dentro de muchos años seguiremos mirándonos igual que hoy. Porque contigo hasta el tiempo se vuelve nuestro aliado. Y mientras estés a mi lado, cualquier momento presente se convierte en mi momento favorito. No quiero que el tiempo pase rápido, quiero que pase despacio para disfrutarte más.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen1.jpg"><img class="foto circulo marco-azul" src="img/imagen2.jpg"></div>
+          <div class="nota">⏰ “Eres mi persona favorita para contarle hasta las cosas más insignificantes.”</div>`
+      },
+      {
+        titulo:"Siempre",
+        izq:`<h3>✧ Siempre ✧</h3>
+          <p>No importa lo que pase. No importa el tiempo que pase. Yo siempre te voy a elegir a ti. Eres mi siempre, mi para siempre, mi persona. Y no quiero que sea de otra forma. Si pudiera volver a empezar, te elegiría a ti mil veces más. Te elegiría en esta vida y en todas las que me queden por vivir. Porque no hay nadie como tú para mí. Y aunque el mundo se ponga difícil, mientras tú estés a mi lado, todo vale la pena. “Siempre” es una palabra que a veces da miedo, pero contigo se siente como una promesa bonita. Porque no me asusta imaginarte en mi futuro; al contrario, me emociona.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-rosa" src="img/imagen3.jpg"></div>
+          <div class="nota nota-rosa">♾️ “Quiero seguir eligiéndote en los días soleados, en los días grises y en todos los que vengan después.”</div>`,
+        der:`<p>Quiero que sepas que estoy aquí para quedarme. Quiero que sepas que no eres un capítulo más, eres la historia entera. Así que si algún día dudas de nosotras, recuerda que yo te elegí a ti y que te sigo eligiendo todos los días. Te amo hoy, mañana y siempre. Te elegiría una y otra vez, sin dudarlo, sin pensarlo. Porque tú eres mi persona, mi lugar seguro, mi hogar. Y no hay nada que quiera más que un futuro larguísimo a tu lado. Porque “siempre” contigo no me da miedo; me da ilusión.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen4.jpg"><img class="foto marco-menta" src="img/imagen5.jpg"></div>
+          <div class="nota">💖 “Eres de esas personas que uno no quiere perder, porque encontrar algo tan bonito no sucede todos los días.”</div>`
+      },
+      {
+        titulo:"Gracias por leer",
+        izq:`<h3>✧ Gracias por leer ✧</h3>
+          <p>Si estás leyendo esto hasta el final, es porque todo lo anterior te lo tomaste con calma. Espero que hayas sonreído aunque sea una vez. Cada palabra la escribí pensando en ti, en lo que siento y en todo lo que todavía nos falta vivir. Este librito es una forma de decirte lo que a veces no me sale con la voz. Quería que quedara guardado, que pudieras volver a leerlo cada vez que dudes de cuánto te amo. Vuelve a esta página siempre que quieras recordar lo mucho que vales para mí y lo importante que eres en mi vida. Ojalá este librito te haga sentir todo el amor que te tengo, porque a veces no encuentro las palabras correctas para decírtelo en persona.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen6.jpg"></div>
+          <div class="nota">📖 “Ojalá nunca dudes de lo mucho que significas para mí.”</div>`,
+        der:`<p>Gracias por abrir este cuaderno, por leer cada página con calma y por regalarme tu tiempo. Ojalá que cada letra te haya llegado al corazón como me llegó a mí al escribirla. Quería hacerte algo especial, algo que pudieras guardar y releer cuando la distancia o los días grises pesen un poco. Y aunque las palabras nunca alcanzarán para describir todo lo que siento, este pequeño libro es mi forma de intentarlo. Te amo más de lo que estas páginas pueden decir, hoy, mañana y siempre. No importa cuánto tiempo pase, yo siempre voy a estar aquí para ti. Eres mi alegría, mi calma y mi futuro. Gracias por dejarme ser parte de tu vida y por quererme de esa forma tan bonita.</p>
+          <div class="foto-wrap"><img class="foto circulo" src="img/imagen7.jpg"><img class="foto marco-azul" src="img/imagen8.jpg"></div>
+          <div class="nota nota-rosa">💌 “Gracias por cada conversación, cada risa, cada abrazo y cada recuerdo que estamos construyendo.”</div>`
+      },
+      {
+        titulo:"Recuerdos que quedan",
+        izq:`<h3>✧ Recuerdos que quedan ✧</h3>
+          <p>Hay recuerdos que no necesitan fotos porque están tatuados en el corazón: esa vez que te reíste tanto que se te salieron las lágrimas, el día que me cuidaste cuando estaba mal, la primera vez que sentí que podía ser yo misma contigo sin miedo a nada. Todo eso lo guardo como un tesoro. Y sé que vendrán muchos más: nuevos viajes, nuevas canciones, nuevas anécdotas para contar. Cada día contigo es una página nueva en nuestra historia, y quiero seguir escribiéndola a tu lado. Me gusta pensar que algún día, cuando seamos viejitas, vamos a recordar todo esto y nos vamos a reír de lo jóvenes que éramos. Me gusta imaginar que hablaremos de aquella vez que nos conocimos, de las locuras que hicimos y de las veces que nos salvamos la una a la otra sin darnos cuenta.</p>
+          <div class="foto-wrap"><img class="foto marco-menta" src="img/imagen9.jpg"></div>
+          <div class="nota nota-menta">📸 “No eres una persona más en mi vida, eres alguien que quiero cuidar por muchísimo tiempo.”</div>`,
+        der:`<p>Porque los recuerdos no se acaban cuando termina el día; se quedan con nosotras para siempre. Y yo quiero llenar mi vida de recuerdos contigo, hasta que la memoria se nos llene de nosotras. Hay recuerdos que duelen de lo bonitos que son, y otros que duelen de lo mucho que los extraño cuando no estás. Pero todos, absolutamente todos, valen la pena porque tienen tu nombre. Quiero seguir creando momentos que se conviertan en recuerdos imborrables. Quiero que nuestra historia esté llena de risas, de abrazos, de viajes y de días simples que se vuelven eternos. Porque los recuerdos más bonitos no son los más grandes, sino los más nuestros.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-rosa" src="img/imagen10.jpg"><img class="foto" src="img/imagen11.jpg"></div>
+          <div class="nota">💭 “Ojalá pudiera guardarte en un abrazo para que nunca olvides cuánto te quiero.”</div>`
+      },
+      {
+        titulo:"Tu sonrisa",
+        izq:`<h3>✧ Tu sonrisa ✧</h3>
+          <p>Tu sonrisa es lo primero que busco cuando entro a un lugar. Es mi chispa de alegría, mi razón para sonreír yo también. Si pudiera pedir un deseo, pediría ver esa sonrisa todos los días de mi vida. Me gusta pensar que algunas de tus sonrisas son solo mías. Esas que me dedicas cuando estamos solas y el mundo desaparece. Cuídala, porque es una de las cosas más bonitas que existen, y es capaz de arreglar hasta mi peor día. Hay sonrisas tuyas que son tímidas, otras que son pícaras y otras que son tan sinceras que me desarman por completo. Me gustan todas, pero sobre todo esas que aparecen cuando te digo algo bonito y te da pena mirarme.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen12.jpg"></div>
+          <div class="nota">😊 “Quiero que tengas muchos motivos para sonreír y, si puedo ser uno de ellos, seré muy feliz.”</div>`,
+        der:`<p>Ojalá nunca pierdas esa forma de sonreír, porque es una de las razones por las que me enamoré de ti. Y ojalá yo pueda seguir siendo motivo de esa sonrisa por muchísimo tiempo más, porque verte feliz es lo que más me hace feliz a mí. Tu sonrisa ilumina mis días y calma mis tormentas. Es como un rayito de sol que entra por la ventana y lo cambia todo. Me gusta cuando sonríes sin darte cuenta, cuando sonríes con los ojos, cuando sonríes de esa forma que solo tú sabes. Prometo hacer todo lo posible por cuidar esa sonrisa, por sacártela cada día y por merecerla siempre. Porque tu sonrisa es, sin duda, una de las cosas más hermosas que existen.</p>
+          <div class="foto-wrap"><img class="foto marco-azul" src="img/imagen13.jpg"><img class="foto circulo marco-rosa" src="img/imagen14.jpg"></div>
+          <div class="nota nota-rosa">🌞 “Me haces feliz de una manera que a veces ni siquiera sé explicar.”</div>`
+      },
+      {
+        titulo:"Mi lugar seguro",
+        izq:`<h3>✧ Mi lugar seguro ✧</h3>
+          <p>Contigo me siento en casa. No importa dónde estemos: si estás tú, todo está bien. Eres mi lugar seguro, mi refugio, mi paz. Gracias por hacerme sentir así. Cuando el día se pone pesado, me basta con pensar en ti para sentirme mejor. Tu recuerdo es como un abrazo que calma todo. Mi hogar no es un lugar, eres tú. Y da igual dónde esté el mundo, porque mientras tú estés cerca, yo ya llegué a donde tenía que llegar. Hay días en los que todo sale mal y parece que nada tiene sentido, pero llega un mensaje tuyo y todo cambia. Eso es lo que haces conmigo: me devuelves la calma, me devuelves la sonrisa.</p>
+          <div class="foto-wrap"><img class="foto marco-durazno" src="img/imagen15.jpg"></div>
+          <div class="nota">🏠 “Quiero ser ese abrazo al que siempre quieras regresar.”</div>`,
+        der:`<p>Eres el lugar donde puedo bajar la guardia y ser yo sin miedo a que me juzguen. Ojalá yo también sea ese lugar para ti, ese abrazo al que quieres volver siempre. Porque quiero cuidarte igual que tú me cuidas a mí, y quiero que sepas que en mí siempre vas a tener un hogar. Contigo hasta el silencio se siente cómodo, hasta los días grises se ven bonitos, hasta lo cotidiano se vuelve especial. Me gusta saber que siempre puedo contar contigo, y quiero que tú también sepas que siempre puedes contar conmigo. Porque un lugar seguro no se encuentra en cualquier parte: se encuentra en una persona. Y esa persona eres tú.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-rosa" src="img/imagen16.jpg"><img class="foto" src="img/imagen17.jpg"></div>
+          <div class="nota nota-lavanda">🤗 “Ojalá pudiera guardarte en un abrazo para que nunca olvides cuánto te quiero.”</div>`
+      },
+      {
+        titulo:"Gracias por estos años",
+        izq:`<h3>✧ Gracias por estos años ✧</h3>
+          <p>Cada día compartido contigo ha sido una bendición. Los momentos difíciles me enseñaron a valorarte más y los felices me mostraron lo afortunada que soy. Gracias por acompañarme a crecer, por tener paciencia conmigo, por nunca rendirte con nosotras. Lo que hemos construido es mi mayor orgullo. No sé qué habría sido de mi vida sin ti, pero no quiero ni pensarlo. Verte a mi lado en cada etapa me hace sentir la mujer más afortunada del mundo. Hemos pasado por tantas cosas que a veces me sorprende todo lo que hemos logrado. Desde los días más simples hasta los momentos que pusieron a prueba nuestra relación, siempre supimos salir adelante.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen18.jpg"></div>
+          <div class="nota nota-azul">🎉 “Mi corazón tiene muchas formas de decir te amo, pero mi favorita siempre será demostrártelo.”</div>`,
+        der:`<p>Y eso es porque las dos pusimos de nuestra parte para que esto funcionara. Gracias por no rendirte cuando era más fácil hacerlo. Gracias por seguir eligiéndome cada día, igual que yo te elijo a ti. Esto no es solo un aniversario más, es la prueba de todo lo que hemos construido con amor. Me gusta mirar atrás y ver todo lo que hemos vivido, y me emociona pensar en todo lo que nos falta por vivir. Gracias por estos años de risas, de abrazos, de aprendizajes y de amor. Gracias por ser mi compañera de vida. Y ojalá que vengan muchos años más, porque a tu lado el tiempo se pasa volando y la felicidad se multiplica.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-menta" src="img/imagen19.jpg"><img class="foto marco-rosa" src="img/imagen20.jpg"></div>
+          <div class="nota">💗 “Y si algún día me preguntan qué fue lo más bonito que me pasó, probablemente sonría antes de responder, porque estarás tú en mi respuesta. ♡”</div>`
+      },
+      {
+        titulo:"Lo que viene",
+        izq:`<h3>✧ Lo que viene ✧</h3>
+          <p>Lo mejor aún está por venir. Nos quedan mil aventuras por vivir, mil abrazos por darnos y mil “te amo” por decir. No sé qué nos depare el futuro, pero sí sé con quién quiero vivirlo. Quiero estar contigo en los días soleados y en los días de lluvia. Quiero celebrar tus triunfos y sostenerte en tus caídas. Quiero seguir aprendiendo de ti y contigo, y quiero que sigamos creciendo hasta convertirnos en la mejor versión de nosotras. El futuro me emociona porque sé que estás tú. Me emociona pensar en las cosas que todavía no hemos vivido: los viajes que haremos, las risas que nos faltan, las metas que cumpliremos.</p>
+          <div class="foto-wrap"><img class="foto marco-azul" src="img/imagen21.jpg"></div>
+          <div class="nota nota-azul">🌟 “Si alguna vez sientes que todo está saliendo mal, ven, que podemos respirar un poquito y volver a intentarlo.”</div>`,
+        der:`<p>No tengo miedo de lo que venga porque sé que a tu lado todo se puede enfrentar. Gracias por ser parte de mi presente y por querer estar en mi futuro. Ojalá pasen los años y sigamos mirándonos con la misma ternura con la que te miro hoy. Te elijo hoy, te elijo siempre. Quiero que sepas que, pase lo que pase, siempre voy a estar aquí para ti, sosteniéndote, escuchándote y amándote. Porque el futuro no me asusta si estás tú. Porque lo mejor no es lo que nos espera, sino con quién lo compartimos. Y yo quiero compartirlo todo contigo.</p>
+          <div class="foto-wrap"><img class="foto circulo marco-rosa" src="img/imagen22.jpg"><img class="foto" src="img/imagen23.jpg"></div>
+          <div class="nota">🌅 “No sé cómo serán todos nuestros mañanas, pero me emociona la idea de descubrirlos contigo.”</div>`
+      },
+      {
+        titulo:"Te amo hoy y siempre",
+        izq:`<h3>✧ Te amo hoy y siempre ✧</h3>
+          <p>Te amo, Beli. Te amo hoy, mañana y siempre. Te amo cuando estás cerca y cuando estás lejos. Te amo en los días buenos y en los difíciles. Te amo con todo lo que tengo y con todo lo que soy. No hay un solo día en que no me acuerde de lo afortunada que soy de tenerte a mi lado. Eres lo mejor que me ha pasado, y quiero que lo sepas hoy y siempre. Gracias por ser mi persona favorita, mi amor bonito y mi lugar seguro. Ojalá este libro te recuerde cada día lo mucho que vales y lo mucho que te amo. No importa cuánto tiempo pase, yo siempre voy a estar aquí para ti.</p>
+          <div class="foto-wrap"><img class="foto" src="img/imagen24.jpg"></div>
+          <div class="nota">💖 “Y si algún día me preguntan qué fue lo más bonito que me pasó, probablemente sonría antes de responder, porque estarás tú en mi respuesta. ♡”</div>`,
+        der:`<p>Eres mi alegría, mi calma y mi futuro. Gracias por dejarme ser parte de tu vida y por quererme de esa forma tan bonita. Te amo más de lo que cualquier palabra o página puede expresar. Con cariño, Jhared ✿. Y aunque este libro llegue a su fin, nuestro amor no termina aquí: continúa en cada abrazo, en cada mirada, en cada día que compartimos. Gracias por leer hasta el final, por abrirme tu corazón y por permitirme escribir estas palabras pensando en ti. Ojalá que cada vez que lo abras recuerdes cuánto te amo y lo importante que eres en mi vida. Te amo hoy, mañana y siempre, Beli. Con todo mi amor, para siempre, Jhared ✿.</p>
+          <div class="foto-wrap"><img class="foto marco-rosa" src="img/imagen25.jpg"><img class="foto circulo marco-azul" src="img/imagen26.jpg"></div>
+          <div class="nota nota-rosa">💌 “Si hoy fue un día complicado, recuerda que mañana será otra oportunidad y que aquí tienes a alguien que te quiere muchísimo.”</div>
+          <p style="text-align:center;font-family:'Caveat',cursive;font-size:2em;color:#e8619a;margin-top:20px;">Para ti, Beli 💗</p>
+          <p style="text-align:center;font-family:'Patrick Hand',cursive;font-size:1.3em;color:#7d77a3;">— Jhared ✿ —</p>`
+      }
+    ];
+
+    let hojaActual = 0;
+    let paginaMovil = 0;
+    const temas = ['tema-rosa','tema-lavanda','tema-menta','tema-durazno','tema-cielo'];
+
+    function esCelular(){
+      return window.innerWidth <= 860;
+    }
+
+    function conMarco(html, esIzq){
+      const st = esIzq ? ['🌷','✨','🎀','💗'] : ['🌸','⭐','🎀','💖'];
+      return `
+        <div class="washi"></div>
+        <div class="marco"></div>
+        <div class="esquina esq-tl">${st[0]}</div>
+        <div class="esquina esq-tr">${st[1]}</div>
+        <div class="esquina esq-bl">${st[2]}</div>
+        <div class="esquina esq-br">${st[3]}</div>
+        ${html}
+      `;
+    }
+
+    function animarHojas(direccion){
+      const hojas = [document.getElementById('hojaIzq'), document.getElementById('hojaDer')];
+      hojas.forEach(h => {
+        h.classList.remove('anim-next','anim-prev');
+        void h.offsetWidth;
+        h.classList.add(direccion === 'next' ? 'anim-next' : 'anim-prev');
+      });
+    }
+
+    function render(anim){
+      const hoja = paginas[hojaActual];
+      const hIzq = document.getElementById('hojaIzq');
+      const hDer = document.getElementById('hojaDer');
+
+      hIzq.className = 'hoja izq ' + temas[(hojaActual*2) % temas.length];
+      hDer.className = 'hoja der ' + temas[(hojaActual*2+1) % temas.length];
+
+      hIzq.innerHTML = conMarco(hoja.izq, true);
+      hDer.innerHTML = conMarco(hoja.der, false);
+
+      if (esCelular()) {
+        if (paginaMovil === 0) {
+          hIzq.classList.remove('oculta-movil');
+          hDer.classList.add('oculta-movil');
+        } else {
+          hIzq.classList.add('oculta-movil');
+          hDer.classList.remove('oculta-movil');
+        }
+        const pagGlobal = hojaActual * 2 + paginaMovil + 1;
+        const total = paginas.length * 2;
+        document.getElementById('indicador').textContent = `${pagGlobal} / ${total}`;
+      } else {
+        hIzq.classList.remove('oculta-movil');
+        hDer.classList.remove('oculta-movil');
+
+        const pagIzq = hojaActual * 2 + 1;
+        const pagDer = hojaActual * 2 + 2;
+        const total = paginas.length * 2;
+        document.getElementById('indicador').textContent = `${pagIzq}-${pagDer} / ${total}`;
+      }
+
+      document.getElementById('btnPrev').disabled = (hojaActual === 0 && paginaMovil === 0);
+      document.getElementById('btnNext').disabled = (hojaActual === paginas.length - 1 && paginaMovil === 1);
+
+      if (anim) animarHojas(anim);
+    }
+
+    function siguiente(){
+      if (esCelular()) {
+        if (paginaMovil === 0) {
+          paginaMovil = 1;
+        } else {
+          if (hojaActual < paginas.length - 1) {
+            hojaActual++;
+            paginaMovil = 0;
+          }
+        }
+      } else {
+        if (hojaActual < paginas.length - 1) hojaActual++;
+      }
+      render('next');
+    }
+
+    function anterior(){
+      if (esCelular()) {
+        if (paginaMovil === 1) {
+          paginaMovil = 0;
+        } else {
+          if (hojaActual > 0) {
+            hojaActual--;
+            paginaMovil = 1;
+          }
+        }
+      } else {
+        if (hojaActual > 0) hojaActual--;
+      }
+      render('prev');
+    }
+
+    function aleatoria(){
+      hojaActual = Math.floor(Math.random() * paginas.length);
+      paginaMovil = 0;
+      render('next');
+    }
+
+    window.addEventListener('resize', () => { render(); });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, {passive:true});
+    document.addEventListener('touchend', (e) => {
+      if (document.getElementById('lector').style.display !== 'flex') return;
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) siguiente();
+        else anterior();
+      }
+    }, {passive:true});
+
+    function abrirLibro(){
+      const p = document.getElementById('portadaWrap');
+      p.classList.add('oculta');
+      setTimeout(() => {
+        p.style.display = 'none';
+        document.getElementById('lector').style.display = 'flex';
+        hojaActual = 0;
+        paginaMovil = 0;
+        render();
+      }, 600);
+    }
+
+    function cerrarLibro(){
+      const p = document.getElementById('portadaWrap');
+      document.getElementById('lector').style.display = 'none';
+      p.style.display = 'flex';
+      p.classList.remove('oculta');
+    }
+
+    function abrirIndice(){
+      const idx = document.getElementById('indice');
+      const grid = document.getElementById('indiceGrid');
+      grid.innerHTML = '';
+      paginas.forEach((pag, i) => {
+        const d = document.createElement('div');
+        d.className = 'indice-item';
+        d.innerHTML = `<b>Pág. ${i*2+1}-${i*2+2}</b>${pag.titulo}`;
+        d.onclick = () => { hojaActual = i; paginaMovil = 0; render('next'); idx.classList.remove('activo'); };
+        grid.appendChild(d);
+      });
+      idx.classList.add('activo');
+    }
+
+    document.getElementById('indice').addEventListener('click', (e) => {
+      if(e.target.id === 'indice') e.currentTarget.classList.remove('activo');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if(document.getElementById('lector').style.display === 'flex'){
+        if(e.key === 'ArrowRight') siguiente();
+        if(e.key === 'ArrowLeft') anterior();
+        if(e.key === 'Escape') cerrarLibro();
+      }
+    });
+
+    function crearCorazones(){
+      const fondo = document.getElementById('corazonesBg');
+      const emojis = ['💗','💕','🌸','✨','💖','🎀'];
+      for(let i=0; i<28; i++){
+        const c = document.createElement('div');
+        c.className = 'corazon-bg';
+        c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        c.style.left = Math.random()*100 + 'vw';
+        c.style.animationDuration = (9 + Math.random()*8) + 's';
+        c.style.animationDelay = (Math.random()*12) + 's';
+        c.style.fontSize = (0.8 + Math.random()*1.3) + 'em';
+        fondo.appendChild(c);
+      }
+    }
+    crearCorazones();
+  </script>
+</body>
+</html>
